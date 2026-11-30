@@ -1,8 +1,3 @@
--- ============================================================
--- tb_alu.vhd  -  testbench for the alu
--- Each test applies data1, data2 and aluop, waits 10 ns, and
--- checks dataout and zflag against the expected values.
--- ============================================================
 library ieee;
 use ieee.std_logic_1164.all;
 
@@ -47,7 +42,6 @@ begin
         end procedure;
 
     begin
-        --    name                      data1        data2        aluop   expected     zflag
         test("AND",                   x"0000FF0F", x"00000FF0", "0000", x"00000F00", '0');
         test("AND -> zero",           x"F0F0F0F0", x"0F0F0F0F", "0000", x"00000000", '1');
         test("OR",                    x"0000FF00", x"000000FF", "0001", x"0000FFFF", '0');
