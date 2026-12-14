@@ -1,15 +1,24 @@
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 entity datapath is
     port (
-        clk          : in  std_logic;
-        reset        : in  std_logic;
-        instr        : in  std_logic_vector(31 downto 0);
-        aluoperation : in  std_logic_vector(3 downto 0);
-        regwrite     : in  std_logic;
-        zero         : out std_logic;
-        aluout       : out std_logic_vector(31 downto 0)
+        clk        : in  std_logic;
+        reset      : in  std_logic;
+        regwrite   : in  std_logic;
+        regdst     : in  std_logic;
+        alusrc     : in  std_logic;
+        branch     : in  std_logic;
+        memtoreg   : in  std_logic;
+        jump       : in  std_logic;
+        alucontrol : in  std_logic_vector(3 downto 0);
+        instr      : in  std_logic_vector(31 downto 0);
+        readdata   : in  std_logic_vector(31 downto 0);
+        zero       : out std_logic;
+        pc         : out std_logic_vector(31 downto 0);
+        aluout     : out std_logic_vector(31 downto 0);
+        writedata  : out std_logic_vector(31 downto 0)
     );
 end datapath;
 
@@ -38,38 +47,105 @@ architecture rtl of datapath is
         );
     end component;
 
-    signal rs, rt, rd : std_logic_vector(4 downto 0);
-    signal rf_data1   : std_logic_vector(31 downto 0);
-    signal rf_data2   : std_logic_vector(31 downto 0);
-    signal alu_result : std_logic_vector(31 downto 0);
+    component mux2 is
+        generic (
+            width : integer := 32
+        );
+        port (
+            d0 : in  std_logic_vector(width-1 downto 0);
+            d1 : in  std_logic_vector(width-1 downto 0);
+            s  : in  std_logic;
+            y  : out std_logic_vector(width-1 downto 0)
+        );
+    end component;
+
+    component signext is
+        port (
+            a : in  std_logic_vector(15 downto 0);
+            y : out std_logic_vector(31 downto 0)
+        );
+    end component;
+
+    component adder is
+        port (
+            a : in  std_logic_vector(31 downto 0);
+            b : in  std_logic_vector(31 downto 0);
+            y : out std_logic_vector(31 downto 0)
+        );
+    end component;
+
+    component sl2 is
+        port (
+            a : in  std_logic_vector(31 downto 0);
+            y : out std_logic_vector(31 downto 0)
+        );
+    end component;
+
+    component flopr is
+        generic (
+            width : integer := 32
+        );
+        port (
+            clk   : in  std_logic;
+            reset : in  std_logic;
+            d     : in  std_logic_vector(width-1 downto 0);
+            q     : out std_logic_vector(width-1 downto 0)
+        );
+    end component;
+
+    signal srca      : std_logic_vector(31 downto 0);
+    signal rfdata2   : std_logic_vector(31 downto 0);
+    signal aluresult : std_logic_vector(31 downto 0);
+    signal zeroflag  : std_logic;
+
+    signal writereg  : std_logic_vector(4 downto 0);
+    signal signimm   : std_logic_vector(31 downto 0);
+    signal srcb      : std_logic_vector(31 downto 0);
+    signal result    : std_logic_vector(31 downto 0);
+
+    signal pcreg     : std_logic_vector(31 downto 0);
+    signal pcplus4   : std_logic_vector(31 downto 0);
+    signal signimmsh : std_logic_vector(31 downto 0);
+    signal pcbranch  : std_logic_vector(31 downto 0);
+    signal pcsrc     : std_logic;
+    signal pcjump    : std_logic_vector(31 downto 0);
+    signal pcnextbr  : std_logic_vector(31 downto 0);
+    signal pcnext    : std_logic_vector(31 downto 0);
 
 begin
-
-    rs <= instr(25 downto 21);
-    rt <= instr(20 downto 16);
-    rd <= instr(15 downto 11);
 
     rf: registerfile
         port map (
             clk        => clk,
             write_ena  => regwrite,
-            read_sel1  => rs,
-            read_sel2  => rt,
-            write_sel  => rd,
-            write_data => alu_result,
-            data1      => rf_data1,
-            data2      => rf_data2
+            read_sel1  => instr(25 downto 21),
+            read_sel2  => instr(20 downto 16),
+            write_sel  => writereg,
+            write_data => result,
+            data1      => srca,
+            data2      => rfdata2
         );
 
     u_alu: alu
         port map (
-            data1   => rf_data1,
-            data2   => rf_data2,
-            aluop   => aluoperation,
-            dataout => alu_result,
-            zflag   => zero
+            data1   => srca,
+            data2   => srcb,
+            aluop   => alucontrol,
+            dataout => aluresult,
+            zflag   => zeroflag
         );
 
-    aluout <= alu_result;
+    zero      <= zeroflag;
+    pc        <= pcreg;
+    aluout    <= aluresult;
+    writedata <= rfdata2;
+
+    -- SECTION A: lw / sw / addi (Mariam + Omar)
+
+    -- END SECTION A
+
+    -- SECTION B: PC / beq / j (Norhan + Youstina)
+
+    -- END SECTION B
 
 end rtl;
