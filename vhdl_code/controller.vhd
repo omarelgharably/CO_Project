@@ -13,10 +13,7 @@ entity controller is
         memwrite   : out std_logic;
         memtoreg   : out std_logic;
         jump       : out std_logic;
-        alucontrol : out std_logic_vector(3 downto 0);
-        btype      : out std_logic_vector(2 downto 0);
-        jtype      : out std_logic_vector(1 downto 0);
-        link       : out std_logic
+        alucontrol : out std_logic_vector(3 downto 0)
     );
 end controller;
 
@@ -32,10 +29,7 @@ architecture structural of controller is
             memwrite : out std_logic;
             memtoreg : out std_logic;
             jump     : out std_logic;
-            aluop    : out std_logic_vector(1 downto 0);
-            btype    : out std_logic_vector(2 downto 0);
-            jtype    : out std_logic_vector(1 downto 0);
-            link     : out std_logic
+            aluop    : out std_logic_vector(1 downto 0)
         );
     end component;
 
@@ -61,10 +55,7 @@ begin
             memwrite => memwrite,
             memtoreg => memtoreg,
             jump     => jump,
-            aluop    => aluop,
-            btype    => btype,
-            jtype    => jtype,
-            link     => link
+            aluop    => aluop
         );
 
     ad: aludec

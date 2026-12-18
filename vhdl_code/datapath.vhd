@@ -12,9 +12,6 @@ entity datapath is
         branch     : in  std_logic;
         memtoreg   : in  std_logic;
         jump       : in  std_logic;
-        btype      : in  std_logic_vector(2 downto 0);
-        jtype      : in  std_logic_vector(1 downto 0);
-        link       : in  std_logic;
         alucontrol : in  std_logic_vector(3 downto 0);
         instr      : in  std_logic_vector(31 downto 0);
         readdata   : in  std_logic_vector(31 downto 0);
@@ -50,15 +47,14 @@ architecture rtl of datapath is
         );
     end component;
 
-    component mux2 is
+    component Mux2 is
         generic (
-            width : integer := 32
+            n : integer := 8
         );
         port (
-            d0 : in  std_logic_vector(width-1 downto 0);
-            d1 : in  std_logic_vector(width-1 downto 0);
-            s  : in  std_logic;
-            y  : out std_logic_vector(width-1 downto 0)
+            I0, I1 : in  std_logic_vector(n-1 downto 0);
+            S      : in  std_logic;
+            y      : out std_logic_vector(n-1 downto 0)
         );
     end component;
 
@@ -84,15 +80,14 @@ architecture rtl of datapath is
         );
     end component;
 
-    component pc_comp is
+    component flopr is
         generic (
-            width : integer := 32
+            n : NATURAL := 32
         );
         port (
-            clk   : in  std_logic;
-            reset : in  std_logic;
-            d     : in  std_logic_vector(width-1 downto 0);
-            q     : out std_logic_vector(width-1 downto 0)
+            clk, reset : in  std_logic;
+            d          : in  std_logic_vector(n-1 downto 0);
+            q          : out std_logic_vector(n-1 downto 0)
         );
     end component;
 
@@ -105,8 +100,6 @@ architecture rtl of datapath is
     signal signimm   : std_logic_vector(31 downto 0);
     signal srcb      : std_logic_vector(31 downto 0);
     signal result    : std_logic_vector(31 downto 0);
-    signal rtrd      : std_logic_vector(4 downto 0);
-    signal aluormem  : std_logic_vector(31 downto 0);
 
     signal pcreg     : std_logic_vector(31 downto 0);
     signal pcplus4   : std_logic_vector(31 downto 0);
@@ -116,9 +109,6 @@ architecture rtl of datapath is
     signal pcjump    : std_logic_vector(31 downto 0);
     signal pcnextbr  : std_logic_vector(31 downto 0);
     signal pcnext    : std_logic_vector(31 downto 0);
-    signal lt        : std_logic;
-    signal takebr    : std_logic;
-    signal jtarget   : std_logic_vector(31 downto 0);
 
 begin
 
@@ -148,18 +138,16 @@ begin
     aluout    <= aluresult;
     writedata <= rfdata2;
 
-    wrmux: mux2
+    wrmux: Mux2
         generic map (
-            width => 5
+            n => 5
         )
         port map (
-            d0 => instr(20 downto 16),
-            d1 => instr(15 downto 11),
-            s  => regdst,
-            y  => rtrd
+            I0 => instr(20 downto 16),
+            I1 => instr(15 downto 11),
+            S  => regdst,
+            y  => writereg
         );
-
-    writereg <= "11111" when link = '1' and regdst = '0' else rtrd;
 
     se: signext
         port map (
@@ -167,25 +155,29 @@ begin
             y => signimm
         );
 
-    srcbmux: mux2
+    srcbmux: Mux2
+        generic map (
+            n => 32
+        )
         port map (
-            d0 => rfdata2,
-            d1 => signimm,
-            s  => alusrc,
+            I0 => rfdata2,
+            I1 => signimm,
+            S  => alusrc,
             y  => srcb
         );
 
-    resmux: mux2
+    resmux: Mux2
+        generic map (
+            n => 32
+        )
         port map (
-            d0 => aluresult,
-            d1 => readdata,
-            s  => memtoreg,
-            y  => aluormem
+            I0 => aluresult,
+            I1 => readdata,
+            S  => memtoreg,
+            y  => result
         );
 
-    result <= pcplus4 when link = '1' else aluormem;
-
-    pcreg_ff: pc_comp
+    pcreg_ff: flopr
         port map (
             clk   => clk,
             reset => reset,
@@ -213,38 +205,29 @@ begin
             y => pcbranch
         );
 
-    lt <= '1' when signed(srca) < signed(rfdata2) else '0';
+    pcsrc <= branch and zeroflag;
 
-    with btype select
-        takebr <= zeroflag             when "000",
-                  lt                   when "001",
-                  lt or zeroflag       when "010",
-                  not (lt or zeroflag) when "011",
-                  not lt               when "100",
-                  '0'                  when others;
-
-    pcsrc <= branch and takebr;
-
-    pcbrmux: mux2
+    pcbrmux: Mux2
+        generic map (
+            n => 32
+        )
         port map (
-            d0 => pcplus4,
-            d1 => pcbranch,
-            s  => pcsrc,
+            I0 => pcplus4,
+            I1 => pcbranch,
+            S  => pcsrc,
             y  => pcnextbr
         );
 
     pcjump <= pcplus4(31 downto 28) & instr(25 downto 0) & "00";
 
-    with jtype select
-        jtarget <= pcjump   when "00",
-                   readdata when "01",
-                   srca     when others;
-
-    pcmux: mux2
+    pcmux: Mux2
+        generic map (
+            n => 32
+        )
         port map (
-            d0 => pcnextbr,
-            d1 => jtarget,
-            s  => jump,
+            I0 => pcnextbr,
+            I1 => pcjump,
+            S  => jump,
             y  => pcnext
         );
 

@@ -2,10 +2,10 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity tb_pc_comp is
-end tb_pc_comp;
+entity tb_flopr is
+end tb_flopr;
 
-architecture sim of tb_pc_comp is
+architecture sim of tb_flopr is
     signal clk   : std_logic := '0';
     signal reset : std_logic := '1';
     signal d     : std_logic_vector(31 downto 0) := (others => '0');
@@ -15,7 +15,7 @@ architecture sim of tb_pc_comp is
     signal done  : boolean := false;
 begin
 
-    uut : entity work.pc_comp
+    uut : entity work.flopr
         port map (
             clk   => clk,
             reset => reset,
@@ -23,9 +23,9 @@ begin
             q     => q
         );
 
-    uut5 : entity work.pc_comp
+    uut5 : entity work.flopr
         generic map (
-            width => 5
+            n => 5
         )
         port map (
             clk   => clk,
@@ -99,9 +99,9 @@ begin
         end if;
 
         if errors = 0 then
-            report "PC_COMP: ALL TESTS PASSED";
+            report "FLOPR: ALL TESTS PASSED";
         else
-            report "PC_COMP: " & integer'image(errors) & " TEST(S) FAILED" severity error;
+            report "FLOPR: " & integer'image(errors) & " TEST(S) FAILED" severity error;
         end if;
         done <= true;
         wait;

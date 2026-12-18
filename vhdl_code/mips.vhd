@@ -28,10 +28,7 @@ architecture structural of mips is
             memwrite   : out std_logic;
             memtoreg   : out std_logic;
             jump       : out std_logic;
-            alucontrol : out std_logic_vector(3 downto 0);
-            btype      : out std_logic_vector(2 downto 0);
-            jtype      : out std_logic_vector(1 downto 0);
-            link       : out std_logic
+            alucontrol : out std_logic_vector(3 downto 0)
         );
     end component;
 
@@ -45,9 +42,6 @@ architecture structural of mips is
             branch     : in  std_logic;
             memtoreg   : in  std_logic;
             jump       : in  std_logic;
-            btype      : in  std_logic_vector(2 downto 0);
-            jtype      : in  std_logic_vector(1 downto 0);
-            link       : in  std_logic;
             alucontrol : in  std_logic_vector(3 downto 0);
             instr      : in  std_logic_vector(31 downto 0);
             readdata   : in  std_logic_vector(31 downto 0);
@@ -64,9 +58,6 @@ architecture structural of mips is
     signal branch     : std_logic;
     signal memtoreg   : std_logic;
     signal jump       : std_logic;
-    signal btype      : std_logic_vector(2 downto 0);
-    signal jtype      : std_logic_vector(1 downto 0);
-    signal link       : std_logic;
     signal alucontrol : std_logic_vector(3 downto 0);
     signal zero       : std_logic;
 
@@ -83,10 +74,7 @@ begin
             memwrite   => memwrite,
             memtoreg   => memtoreg,
             jump       => jump,
-            alucontrol => alucontrol,
-            btype      => btype,
-            jtype      => jtype,
-            link       => link
+            alucontrol => alucontrol
         );
 
     dp: datapath
@@ -99,9 +87,6 @@ begin
             branch     => branch,
             memtoreg   => memtoreg,
             jump       => jump,
-            btype      => btype,
-            jtype      => jtype,
-            link       => link,
             alucontrol => alucontrol,
             instr      => instr,
             readdata   => readdata,

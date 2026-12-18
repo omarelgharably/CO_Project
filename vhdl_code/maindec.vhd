@@ -12,10 +12,7 @@ entity maindec is
         memwrite : out std_logic;
         memtoreg : out std_logic;
         jump     : out std_logic;
-        aluop    : out std_logic_vector(1 downto 0);
-        btype    : out std_logic_vector(2 downto 0);
-        jtype    : out std_logic_vector(1 downto 0);
-        link     : out std_logic
+        aluop    : out std_logic_vector(1 downto 0)
     );
 end maindec;
 
@@ -32,9 +29,6 @@ begin
         memtoreg <= '0';
         jump     <= '0';
         aluop    <= "00";
-        btype    <= "000";
-        jtype    <= "00";
-        link     <= '0';
 
         case op is
             when "000000" =>
@@ -61,50 +55,6 @@ begin
 
             when "000010" =>
                 jump     <= '1';
-
-            when "010000" =>
-                branch   <= '1';
-                aluop    <= "01";
-                btype    <= "001";
-
-            when "010001" =>
-                branch   <= '1';
-                aluop    <= "01";
-                btype    <= "010";
-
-            when "010010" =>
-                branch   <= '1';
-                aluop    <= "01";
-                btype    <= "011";
-
-            when "010011" =>
-                branch   <= '1';
-                aluop    <= "01";
-                btype    <= "100";
-
-            when "010100" =>
-                alusrc   <= '1';
-                jump     <= '1';
-                jtype    <= "01";
-
-            when "010101" =>
-                regwrite <= '1';
-                alusrc   <= '1';
-                jump     <= '1';
-                jtype    <= "01";
-                link     <= '1';
-
-            when "010110" =>
-                regwrite <= '1';
-                regdst   <= '1';
-                jump     <= '1';
-                jtype    <= "10";
-                link     <= '1';
-
-            when "010111" =>
-                regwrite <= '1';
-                regdst   <= '1';
-                memtoreg <= '1';
 
             when others =>
                 null;
