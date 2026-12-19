@@ -10,6 +10,7 @@ entity controller is
         regdst     : out std_logic;
         alusrc     : out std_logic;
         branch     : out std_logic;
+        memread    : out std_logic;
         memwrite   : out std_logic;
         memtoreg   : out std_logic;
         jump       : out std_logic;
@@ -26,6 +27,7 @@ architecture structural of controller is
             regdst   : out std_logic;
             alusrc   : out std_logic;
             branch   : out std_logic;
+            memread  : out std_logic;
             memwrite : out std_logic;
             memtoreg : out std_logic;
             jump     : out std_logic;
@@ -52,6 +54,7 @@ begin
             regdst   => regdst,
             alusrc   => alusrc,
             branch   => branch,
+            memread  => memread,
             memwrite => memwrite,
             memtoreg => memtoreg,
             jump     => jump,

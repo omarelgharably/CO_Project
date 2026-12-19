@@ -8,6 +8,7 @@ end tb_dmem;
 architecture sim of tb_dmem is
     signal clk  : std_logic := '0';
     signal we   : std_logic := '0';
+    signal re   : std_logic := '1';
     signal a    : std_logic_vector(31 downto 0) := (others => '0');
     signal wd   : std_logic_vector(31 downto 0) := (others => '0');
     signal rd   : std_logic_vector(31 downto 0);
@@ -18,6 +19,7 @@ begin
         port map (
             clk => clk,
             we  => we,
+            re  => re,
             a   => a,
             wd  => wd,
             rd  => rd
@@ -106,6 +108,11 @@ begin
 
         read_word(x"00000150");
         check("only bits 7..2 used (address 336 wraps to 80)", x"00000007");
+
+        re <= '0';
+        read_word(x"00000050");
+        check("re=0 gives no read data (memread off)", x"00000000");
+        re <= '1';
 
         if errors = 0 then
             report "DMEM: ALL TESTS PASSED";

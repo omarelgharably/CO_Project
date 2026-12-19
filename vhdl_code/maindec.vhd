@@ -9,6 +9,7 @@ entity maindec is
         regdst   : out std_logic;
         alusrc   : out std_logic;
         branch   : out std_logic;
+        memread  : out std_logic;
         memwrite : out std_logic;
         memtoreg : out std_logic;
         jump     : out std_logic;
@@ -25,6 +26,7 @@ begin
         regdst   <= '0';
         alusrc   <= '0';
         branch   <= '0';
+        memread  <= '0';
         memwrite <= '0';
         memtoreg <= '0';
         jump     <= '0';
@@ -39,6 +41,7 @@ begin
             when "100011" =>
                 regwrite <= '1';
                 alusrc   <= '1';
+                memread  <= '1';
                 memtoreg <= '1';
 
             when "101011" =>

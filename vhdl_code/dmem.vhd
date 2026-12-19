@@ -6,6 +6,7 @@ entity dmem is
     port (
         clk : in  std_logic;
         we  : in  std_logic;
+        re  : in  std_logic;
         a   : in  std_logic_vector(31 downto 0);
         wd  : in  std_logic_vector(31 downto 0);
         rd  : out std_logic_vector(31 downto 0)
@@ -26,6 +27,6 @@ begin
         end if;
     end process;
 
-    rd <= mem(to_integer(unsigned(a(7 downto 2))));
+    rd <= mem(to_integer(unsigned(a(7 downto 2)))) when re = '1' else (others => '0');
 
 end behavioral;

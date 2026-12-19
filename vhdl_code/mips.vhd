@@ -9,6 +9,7 @@ entity mips is
         instr     : in  std_logic_vector(31 downto 0);
         readdata  : in  std_logic_vector(31 downto 0);
         memwrite  : out std_logic;
+        memread   : out std_logic;
         pc        : out std_logic_vector(31 downto 0);
         aluout    : out std_logic_vector(31 downto 0);
         writedata : out std_logic_vector(31 downto 0)
@@ -25,6 +26,7 @@ architecture structural of mips is
             regdst     : out std_logic;
             alusrc     : out std_logic;
             branch     : out std_logic;
+            memread    : out std_logic;
             memwrite   : out std_logic;
             memtoreg   : out std_logic;
             jump       : out std_logic;
@@ -71,6 +73,7 @@ begin
             regdst     => regdst,
             alusrc     => alusrc,
             branch     => branch,
+            memread    => memread,
             memwrite   => memwrite,
             memtoreg   => memtoreg,
             jump       => jump,

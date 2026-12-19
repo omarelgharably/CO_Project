@@ -11,6 +11,7 @@ architecture sim of tb_maindec is
     signal regdst   : std_logic;
     signal alusrc   : std_logic;
     signal branch   : std_logic;
+    signal memread  : std_logic;
     signal memwrite : std_logic;
     signal memtoreg : std_logic;
     signal jump     : std_logic;
@@ -24,6 +25,7 @@ begin
             regdst   => regdst,
             alusrc   => alusrc,
             branch   => branch,
+            memread  => memread,
             memwrite => memwrite,
             memtoreg => memtoreg,
             jump     => jump,
@@ -35,12 +37,12 @@ begin
 
         procedure test(name     : string;
                        opcode   : std_logic_vector(5 downto 0);
-                       expected : std_logic_vector(8 downto 0)) is
-            variable got : std_logic_vector(8 downto 0);
+                       expected : std_logic_vector(9 downto 0)) is
+            variable got : std_logic_vector(9 downto 0);
         begin
             op <= opcode;
             wait for 10 ns;
-            got := regwrite & regdst & alusrc & branch & memwrite & memtoreg & jump & aluop;
+            got := regwrite & regdst & alusrc & branch & memread & memwrite & memtoreg & jump & aluop;
             if got /= expected then
                 report "FAIL: " & name severity error;
                 errors := errors + 1;
@@ -50,14 +52,14 @@ begin
         end procedure;
 
     begin
-        test("R-type (000000)",          "000000", "110000010");
-        test("lw     (100011)",          "100011", "101001000");
-        test("sw     (101011)",          "101011", "001010000");
-        test("beq    (000100)",          "000100", "000100001");
-        test("addi   (001000)",          "001000", "101000000");
-        test("j      (000010)",          "000010", "000000100");
-        test("unknown opcode -> all 0",  "111111", "000000000");
-        test("bne (not supported) -> 0", "000101", "000000000");
+        test("R-type (000000)",          "000000", "1100000010");
+        test("lw     (100011)",          "100011", "1010101000");
+        test("sw     (101011)",          "101011", "0010010000");
+        test("beq    (000100)",          "000100", "0001000001");
+        test("addi   (001000)",          "001000", "1010000000");
+        test("j      (000010)",          "000010", "0000000100");
+        test("unknown opcode -> all 0",  "111111", "0000000000");
+        test("bne (not supported) -> 0", "000101", "0000000000");
 
         if errors = 0 then
             report "MAINDEC: ALL TESTS PASSED";

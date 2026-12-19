@@ -21,6 +21,7 @@ architecture structural of main_module is
             instr     : in  std_logic_vector(31 downto 0);
             readdata  : in  std_logic_vector(31 downto 0);
             memwrite  : out std_logic;
+            memread   : out std_logic;
             pc        : out std_logic_vector(31 downto 0);
             aluout    : out std_logic_vector(31 downto 0);
             writedata : out std_logic_vector(31 downto 0)
@@ -38,6 +39,7 @@ architecture structural of main_module is
         port (
             clk : in  std_logic;
             we  : in  std_logic;
+            re  : in  std_logic;
             a   : in  std_logic_vector(31 downto 0);
             wd  : in  std_logic_vector(31 downto 0);
             rd  : out std_logic_vector(31 downto 0)
@@ -50,6 +52,7 @@ architecture structural of main_module is
     signal aluout   : std_logic_vector(31 downto 0);
     signal wdata    : std_logic_vector(31 downto 0);
     signal mwrite   : std_logic;
+    signal mread    : std_logic;
 
 begin
 
@@ -60,6 +63,7 @@ begin
             instr     => instr,
             readdata  => readdata,
             memwrite  => mwrite,
+            memread   => mread,
             pc        => pc,
             aluout    => aluout,
             writedata => wdata
@@ -75,6 +79,7 @@ begin
         port map (
             clk => CLK,
             we  => mwrite,
+            re  => mread,
             a   => aluout,
             wd  => wdata,
             rd  => readdata
